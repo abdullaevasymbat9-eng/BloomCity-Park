@@ -199,6 +199,15 @@
       color: var(--berry);
     }
 
+    .wa-btn {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .wa-btn:hover {
+      background: #15803d;
+    }
+
     /* Hero */
     .hero {
       padding: 32px 0 24px;
@@ -1441,6 +1450,47 @@
       letter-spacing: 0.06em;
     }
 
+    .kaspi-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .kaspi-detail-item {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #f3b8d8;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .kaspi-detail-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .kaspi-detail-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .wa-action-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .receipt-box {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -1705,7 +1755,8 @@
 
       .q-row-2,
       .q-row-3,
-      .pay-methods-grid {
+      .pay-methods-grid,
+      .kaspi-details-grid {
         grid-template-columns: 1fr;
       }
 
@@ -2211,7 +2262,7 @@
           </div>
         </div>
 
-        <!-- STEP 4: Payment Method, 20% Deposit & Kaspi Gold Code -->
+        <!-- STEP 4: Payment Method, 20% Deposit, Kaspi Gold Requisites & WhatsApp -->
         <div class="quiz-step" id="qStep4">
           <h3 class="quiz-step-title">4. Оплата брони (20%) и код Kaspi Gold</h3>
           <p class="quiz-step-desc">Выберите способ оплаты. Для закрепления брони вносится 20% от общей суммы.</p>
@@ -2231,16 +2282,30 @@
           <div class="kaspi-code-box">
             <div class="kaspi-code-top">
               <div>
-                <strong style="font-size: 0.95rem;">Индивидуальный код для оплаты на Kaspi Gold:</strong>
+                <strong style="font-size: 0.95rem;">Реквизиты и код для оплаты 20% предоплаты:</strong>
                 <p class="small-note" id="payMethodInstruction" style="margin-top: 2px;">
-                  Введите этот код в сообщении/комментарии перевода на Kaspi Gold при оплате 20% предоплаты.
+                  Переведите 20% предоплаты на Kaspi Gold и укажите код в комментарии к переводу.
                 </p>
               </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span class="kaspi-code-value" id="individualBookingCode">BC-4829</span>
-                <button type="button" class="btn-pill soft" style="padding: 8px 14px; min-height: 38px; font-size: 0.82rem;" onclick="regenerateBookingCode()">
+                <button type="button" class="btn-pill soft" style="padding: 8px 12px; min-height: 38px; font-size: 0.82rem;" onclick="copyBookingCode(this)">
+                  Копировать
+                </button>
+                <button type="button" class="btn-pill soft" style="padding: 8px 12px; min-height: 38px; font-size: 0.82rem;" onclick="regenerateBookingCode()">
                   Новый код
                 </button>
+              </div>
+            </div>
+
+            <div class="kaspi-details-grid" id="kaspiRequisitesBlock">
+              <div class="kaspi-detail-item">
+                <span class="kaspi-detail-label">Получатель Kaspi Gold</span>
+                <span class="kaspi-detail-val" id="kaspiRecipientText">—</span>
+              </div>
+              <div class="kaspi-detail-item">
+                <span class="kaspi-detail-label">Номер телефона / счёта</span>
+                <span class="kaspi-detail-val" id="kaspiPhoneText">—</span>
               </div>
             </div>
           </div>
@@ -2275,6 +2340,24 @@
               <span id="rTotalPrice">0 ₸</span>
             </div>
             <p class="small-note" id="rBenefitNote"></p>
+          </div>
+
+          <div class="wa-action-box">
+            <div>
+              <strong style="font-size: 0.94rem;">Отправить чек и уточнить детали</strong>
+              <p class="small-note" style="margin-top: 2px;">
+                Откроется чат с менеджером — в сообщение уже подставятся код брони, дата и сумма 20%.
+              </p>
+            </div>
+            <a
+              id="whatsappManagerLink"
+              href="https://wa.me/77075550192"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-pill wa-btn"
+            >
+              Перейти в WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -2401,6 +2484,13 @@
       cash: "Наличные в парке"
     };
 
+    const KASPI_REQUISITES = {
+      recipient: "ИП BloomCity Park / Айгуль С.",
+      phone: "+7 (707) 555-01-92"
+    };
+
+    const MANAGER_WHATSAPP = "77075550192";
+
     let selectedPkgId = "medi";
     let dayMode = "weekend";
     let guestsCount = 8;
@@ -2429,6 +2519,25 @@
     function regenerateBookingCode() {
       bookingCode = "BC-" + Math.floor(1000 + Math.random() * 9000);
       document.getElementById("individualBookingCode").textContent = bookingCode;
+      calculate();
+    }
+
+    function copyBookingCode(btnEl) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(bookingCode).catch(() => {});
+      }
+      const prev = btnEl.textContent;
+      btnEl.textContent = "Скопировано";
+      setTimeout(() => {
+        btnEl.textContent = prev;
+      }, 1500);
+    }
+
+    function renderKaspiRequisites() {
+      document.getElementById("kaspiRecipientText").textContent = KASPI_REQUISITES.recipient;
+      document.getElementById("kaspiPhoneText").textContent = KASPI_REQUISITES.phone;
+      document.getElementById("kaspiRequisitesBlock").style.display =
+        paymentMethod === "kaspi" ? "grid" : "none";
     }
 
     function selectPaymentMethod(method) {
@@ -2439,12 +2548,13 @@
 
       const inst = document.getElementById("payMethodInstruction");
       if (method === "kaspi") {
-        inst.textContent = "Введите этот код при оплате 20% предоплаты на Kaspi Gold, чтобы бронь закрепилась за праздником.";
+        inst.textContent = "Переведите 20% предоплаты на Kaspi Gold и укажите индивидуальный код в комментарии к переводу.";
       } else if (method === "card") {
         inst.textContent = "Укажите этот код при оплате 20% предоплаты картой — он привяжет платёж к вашей дате и времени.";
       } else {
         inst.textContent = "Назовите этот код в парке при внесении 20% предоплаты наличными или при оплате на Kaspi Gold.";
       }
+      renderKaspiRequisites();
       calculate();
     }
 
@@ -2728,6 +2838,7 @@
         }
       }
       document.getElementById("individualBookingCode").textContent = bookingCode;
+      renderKaspiRequisites();
       syncModalDayAndSlots(qDateInput.value || todayStr);
       setQuizStep(options.step || 1);
       calculate();
@@ -2769,6 +2880,7 @@
         nextBtn.textContent = "Далее →";
         nextBtn.onclick = nextQuizStep;
       }
+      renderKaspiRequisites();
       syncModalDayAndSlots(qDateInput.value || todayStr);
       calculate();
     }
@@ -2842,6 +2954,25 @@
       });
     }
 
+    function updateWhatsAppLink(summaryData) {
+      const commentText = qCommentInput.value.trim();
+      const lines = [
+        "Здравствуйте! Хочу закрепить бронь в BloomCity Park и отправить чек:",
+        `• Код брони: ${bookingCode}`,
+        `• Пакет: ${summaryData.pkgName} (${summaryData.dayLabel})`,
+        `• Дата и время: ${summaryData.dateTimeText}`,
+        `• Детей: ${guestsCount}`,
+        `• Именинник и родитель: ${summaryData.contactText}`,
+        `• Способ оплаты: ${PAYMENT_LABELS[paymentMethod]}`,
+        `• Предоплата 20%: ${fmt(summaryData.deposit20)} (из ${fmt(summaryData.total)})`,
+        commentText ? `• Пожелания / зоны: ${commentText}` : "",
+        "Подскажите, пожалуйста, по деталям и прикрепляю чек."
+      ].filter(Boolean);
+
+      const url = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
+      document.getElementById("whatsappManagerLink").href = url;
+    }
+
     function calculate() {
       const pkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[0];
       const baseCost = getBaseCost(pkg, dayMode);
@@ -2873,6 +3004,9 @@
         childPart += age > 0 && age < 25 ? ` (${childYear} г., ${age} лет)` : ` (${childYear} г.)`;
       }
       const contactText = `${childPart} · Тел.: ${parentPhone || "не указан"}`;
+      const dateTimeText = occ.isFull
+        ? `${qDateInput.value} · День полностью занят`
+        : `${qDateInput.value} в ${selectedTime} · ${occ.statusLabel}`;
 
       document.getElementById("qKidsCount").textContent = guestsCount;
       document.getElementById("qKidsHint").textContent =
@@ -2880,10 +3014,7 @@
 
       document.getElementById("rGuestContactSummary").textContent = contactText;
       document.getElementById("rPkgSummary").textContent = `${pkg.name} · ${dayLabel} · ${PAYMENT_LABELS[paymentMethod]}`;
-      document.getElementById("rDateTimeSummary").textContent =
-        occ.isFull
-          ? `${qDateInput.value} · День полностью занят`
-          : `${qDateInput.value} в ${selectedTime} · ${occ.statusLabel}`;
+      document.getElementById("rDateTimeSummary").textContent = dateTimeText;
       document.getElementById("rSubtotalPrice").textContent = fmt(total);
       document.getElementById("rDepositPrice").textContent = fmt(deposit20);
       document.getElementById("rRemainderPrice").textContent = fmt(remainder80);
@@ -2898,6 +3029,15 @@
       document.getElementById("qFooterTotal").textContent = fmt(deposit20);
       document.getElementById("mStickyLabel").textContent = `Предоплата 20% · ${pkg.name}`;
       document.getElementById("mStickyTotal").textContent = fmt(deposit20);
+
+      updateWhatsAppLink({
+        pkgName: pkg.name,
+        dayLabel,
+        dateTimeText,
+        contactText,
+        deposit20,
+        total
+      });
     }
 
     qDateInput.addEventListener("change", () => {
@@ -2913,6 +3053,7 @@
     qDateInput.min = todayStr;
     qDateInput.value = todayStr;
 
+    renderKaspiRequisites();
     applyDayModeFromDate(todayStr);
     syncModalDayAndSlots(todayStr);
     renderCalendar();
