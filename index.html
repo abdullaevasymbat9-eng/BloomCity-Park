@@ -2284,7 +2284,7 @@
               <div>
                 <strong style="font-size: 0.95rem;">Реквизиты и код для оплаты 20% предоплаты:</strong>
                 <p class="small-note" id="payMethodInstruction" style="margin-top: 2px;">
-                  Переведите 20% предоплаты на Kaspi Gold и укажите код в комментарии к переводу.
+                  Переведите 20% предоплаты на Kaspi Gold и укажите индивидуальный код в комментарии к переводу.
                 </p>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -2346,12 +2346,12 @@
             <div>
               <strong style="font-size: 0.94rem;">Отправить чек и уточнить детали</strong>
               <p class="small-note" style="margin-top: 2px;">
-                Откроется чат с менеджером — в сообщение уже подставятся код брони, дата и сумма 20%.
+                Откроется чат с менеджером (+7 777 200-98-17) — в сообщение уже подставятся код брони, дата и сумма 20%.
               </p>
             </div>
             <a
               id="whatsappManagerLink"
-              href="https://wa.me/77075550192"
+              href="https://wa.me/77772009817"
               target="_blank"
               rel="noopener noreferrer"
               class="btn-pill wa-btn"
@@ -2485,11 +2485,11 @@
     };
 
     const KASPI_REQUISITES = {
-      recipient: "ИП BloomCity Park / Айгуль С.",
-      phone: "+7 (707) 555-01-92"
+      recipient: "Сымбат А.",
+      phone: "+7 (777) 200-98-17"
     };
 
-    const MANAGER_WHATSAPP = "77075550192";
+    const MANAGER_WHATSAPP = "77772009817";
 
     let selectedPkgId = "medi";
     let dayMode = "weekend";
@@ -2959,6 +2959,7 @@
       const lines = [
         "Здравствуйте! Хочу закрепить бронь в BloomCity Park и отправить чек:",
         `• Код брони: ${bookingCode}`,
+        `• Получатель Kaspi Gold: ${KASPI_REQUISITES.recipient} (${KASPI_REQUISITES.phone})`,
         `• Пакет: ${summaryData.pkgName} (${summaryData.dayLabel})`,
         `• Дата и время: ${summaryData.dateTimeText}`,
         `• Детей: ${guestsCount}`,
@@ -3023,7 +3024,8 @@
       const savedKids = extraKids * (pkg.extraKidPrice - discountedKidPrice);
       const savedDay = dayMode === "weekday" ? (pkg.weekendPrice - baseCost) : 0;
       document.getElementById("rBenefitNote").textContent =
-        `Код брони: ${bookingCode}` + ((savedKids + savedDay) > 0 ? ` · Экономия по скидкам: ${fmt(savedKids + savedDay)}` : "");
+        `Код брони: ${bookingCode} · Получатель: ${KASPI_REQUISITES.recipient}` +
+        ((savedKids + savedDay) > 0 ? ` · Экономия по скидкам: ${fmt(savedKids + savedDay)}` : "");
 
       document.getElementById("qFooterSub").textContent = `Предоплата 20% · ${pkg.name}`;
       document.getElementById("qFooterTotal").textContent = fmt(deposit20);
